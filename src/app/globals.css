@@ -1,0 +1,216 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  /* Brand legend colors (clinically meaningful: S/X/F) */
+  --color-brand-seca: #52b788;  /* S — Seca: soft mint green (estrela) */
+  --color-brand-xixi: #f8bd40;  /* X — Com xixi: warm sun yellow (from palette) */
+  --color-brand-fezes: #f08916; /* F — Com fezes: vivid orange (from palette) */
+  /* Project theme tokens (from palette image) */
+  --color-brand-primary: #f08916;   /* vivid orange — CTAs / brand */
+  --color-brand-secondary: #83a3c0; /* soft sky blue */
+  --color-brand-tertiary: #856f85;  /* muted purple */
+  --color-brand-bg: #fbf3e9;        /* soft cream background */
+  --color-brand-text: #464f53;     /* slate dark */
+}
+
+:root {
+  /* Warm cream background + vivid orange brand + slate text — from user-supplied palette */
+  --radius: 0.85rem;
+  --background: #fbf3e9;          /* soft cream */
+  --foreground: #464f53;          /* slate dark */
+  --card: #ffffff;
+  --card-foreground: #464f53;
+  --popover: #ffffff;
+  --popover-foreground: #464f53;
+  --primary: #f08916;            /* vivid orange — brand */
+  --primary-foreground: #ffffff;
+  --secondary: #eef2f6;          /* very light sky */
+  --secondary-foreground: #3f4a52;
+  --muted: #f0eee8;
+  --muted-foreground: #6b7780;   /* muted slate */
+  --accent: #eef2f6;             /* very light sky accent */
+  --accent-foreground: #3f4a52;
+  --destructive: oklch(0.6 0.2 25);
+  --border: #dde1e6;             /* light gray */
+  --input: #dde1e6;
+  --ring: #f08916;               /* orange ring */
+  --chart-1: #52b788;            /* S — green */
+  --chart-2: #f8bd40;            /* X — yellow */
+  --chart-3: #f08916;            /* F — orange */
+  --chart-4: #83a3c0;            /* sky blue */
+  --chart-5: #856f85;            /* muted purple */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #464f53;
+  --sidebar-primary: #f08916;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef2f6;
+  --sidebar-accent-foreground: #3f4a52;
+  --sidebar-border: #dde1e6;
+  --sidebar-ring: #f08916;
+}
+
+.dark {
+  --background: #2a2522;          /* warm dark slate */
+  --foreground: #fbf3e9;          /* warm cream */
+  --card: #322c28;
+  --card-foreground: #fbf3e9;
+  --popover: #322c28;
+  --popover-foreground: #fbf3e9;
+  --primary: #f08916;            /* vivid orange */
+  --primary-foreground: #ffffff;
+  --secondary: #3a3430;
+  --secondary-foreground: #fbf3e9;
+  --muted: #3a3430;
+  --muted-foreground: #b6aaa0;
+  --accent: #3a3430;
+  --accent-foreground: #fbf3e9;
+  --destructive: oklch(0.7 0.19 22);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: #f08916;
+  --chart-1: #52b788;
+  --chart-2: #f8bd40;
+  --chart-3: #f08916;
+  --chart-4: #83a3c0;
+  --chart-5: #856f85;
+  --sidebar: #322c28;
+  --sidebar-foreground: #fbf3e9;
+  --sidebar-primary: #f08916;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #3a3430;
+  --sidebar-accent-foreground: #fbf3e9;
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: #f08916;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* Safe-area aware padding */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+    padding-top: 0; /* let layout handle top */
+    padding-left: 0;
+    padding-right: 0;
+    /* Use Nunito by default; headings use Quicksand via .font-heading */
+    font-family: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  }
+  /* Subtle, larger headings with Quicksand */
+  h1, h2, h3, h4 {
+    font-family: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+  /* Use system fallbacks before web font loads to avoid FOUT */
+}
+
+@layer utilities {
+  .font-heading {
+    font-family: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
+  }
+  .font-body {
+    font-family: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .no-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(240, 137, 22, 0.35); /* vivid orange */
+    border-radius: 9999px;
+  }
+  .no-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .no-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(240, 137, 22, 0.35) transparent;
+  }
+  /* Apply safe-area inset to top of fixed elements */
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Print styles for the Folha de Registro PDF export */
+@media print {
+  @page {
+    margin: 1.2cm;
+    size: A4 portrait;
+  }
+  html, body {
+    background: #ffffff !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-break-inside-avoid {
+    break-inside: avoid;
+  }
+  /* Ensure table borders are visible */
+  table, th, td {
+    border: 1px solid #444 !important;
+  }
+}

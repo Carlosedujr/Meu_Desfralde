@@ -1,0 +1,48 @@
+{
+  "name": "Meu Desfralde",
+  "short_name": "Desfralde",
+  "description": "Acompanhamento de trocas com carinho — ferramenta clínica para Terapeutas Ocupacionais.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "theme_color": "#F08916",
+  "background_color": "#FBF3E9",
+  "categories": ["health", "medical", "productivity", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Registrar troca",
+      "short_name": "Registrar",
+      "description": "Acesso rápido ao registro de troca.",
+      "url": "/?action=record"
+    }
+  ]
+}
