@@ -53,7 +53,7 @@ import {
 } from "@/lib/db";
 import type { DiaperRecord } from "@/lib/types";
 import { LEGEND_LABELS, ORIGIN_LABELS } from "@/lib/config";
-import { LegendBadge, OriginIcon } from "@/components/LegendBadge";
+import { LegendBadge } from "@/components/LegendBadge";
 
 type RecordWithMeta = DiaperRecord & {
   child_name?: string;
@@ -608,7 +608,7 @@ function RegistrosTab({
     () =>
       records.filter((r) => {
         if (originFilter === "all") return true;
-        return (r.recorded_by_role || "parent") === originFilter;
+        return r.location === (originFilter === "parent" ? "Casa" : "Clínica");
       }),
     [records, originFilter]
   );
@@ -633,7 +633,7 @@ function RegistrosTab({
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {f === "all" ? "Todos" : f === "parent" ? <><OriginIcon origin="parent" /> Responsável</> : <><OriginIcon origin="therapist" /> Clínica</>}
+              {f === "all" ? "Todos" : f === "parent" ? "🏠 Casa" : "🏥 Clínica"}
             </button>
           ))}
         </div>
@@ -655,7 +655,6 @@ function RegistrosTab({
                   <TableHead>Criança</TableHead>
                   <TableHead>Legenda</TableHead>
                   <TableHead>Local</TableHead>
-                  <TableHead>Origem</TableHead>
                   <TableHead>Quem registrou</TableHead>
                 </TableRow>
               </TableHeader>
@@ -676,13 +675,6 @@ function RegistrosTab({
                       </span>
                     </TableCell>
                     <TableCell>{r.location}</TableCell>
-                    <TableCell>
-                      <OriginIcon
-                        origin={r.recorded_by_role || "parent"}
-                        size="sm"
-                        showLabel
-                      />
-                    </TableCell>
                     <TableCell className="text-muted-foreground">
                       {r.recorded_by_name || "—"}
                     </TableCell>

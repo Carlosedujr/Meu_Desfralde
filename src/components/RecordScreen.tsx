@@ -40,7 +40,7 @@ import {
 } from "@/lib/config";
 import type { LegendCode } from "@/lib/config";
 import { InstructionsModal } from "@/components/InstructionsModal";
-import { LegendBadge, OriginIcon } from "@/components/LegendBadge";
+import { LegendBadge } from "@/components/LegendBadge";
 import {
   usePersistentCountdown,
   formatMs,
@@ -83,7 +83,6 @@ export function RecordScreen({ childId, onBack }: RecordScreenProps) {
   const [child, setChild] = useState<Child | null>(null);
   const [records, setRecords] = useState<DiaperRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [location, setLocation] = useState<Location>("Casa");
   const [online, setOnline] = useState(
     typeof navigator !== "undefined" ? navigator.onLine : true
   );
@@ -96,7 +95,9 @@ export function RecordScreen({ childId, onBack }: RecordScreenProps) {
 
   // origin = role of the person currently using the screen
   const origin: RecordOrigin =
-    session?.user.role === "therapist" ? "therapist" : "parent";
+    session?.user.role === "parent" ? "parent" : "therapist";
+  // responsável registra em casa; a equipe registra na clínica
+  const location: Location = origin === "parent" ? "Casa" : "Clínica";
 
   const loadChild = useCallback(async () => {
     if (!session) return;
@@ -124,17 +125,6 @@ export function RecordScreen({ childId, onBack }: RecordScreenProps) {
   }, [loadChild]);
 
   // Restore location preference
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const saved = window.localStorage.getItem(STORAGE_KEYS.locationPref);
-    if (saved === "Casa" || saved === "Clínica") setLocation(saved as Location);
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    window.localStorage.setItem(STORAGE_KEYS.locationPref, location);
-  }, [location]);
-
   // Online/offline detection
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -394,32 +384,11 @@ export function RecordScreen({ childId, onBack }: RecordScreenProps) {
             )}
           </div>
 
-          {/* Location toggle: Casa / Clínica */}
+          {/* Local definido pelo perfil */}
           <div className="mt-3 flex items-center gap-2">
-            <div className="inline-flex rounded-xl border border-[#DDE1E6] bg-white p-1 shadow-sm w-full">
-              <button
-                onClick={() => setLocation("Casa")}
-                aria-pressed={location === "Casa"}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-medium transition ${
-                  location === "Casa"
-                    ? "bg-[#F08916] text-white shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Home className="size-4" /> Casa
-              </button>
-              <button
-                onClick={() => setLocation("Clínica")}
-                aria-pressed={location === "Clínica"}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-medium transition ${
-                  location === "Clínica"
-                    ? "bg-[#F08916] text-white shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Stethoscope className="size-4" /> Clínica
-              </button>
-            </div>
+            <span className="flex-1 text-sm font-medium text-muted-foreground">
+              {location === "Casa" ? "🏠 Registro em casa" : "🏥 Registro na clínica"}
+            </span>
             <Button
               variant="outline"
               size="sm"
@@ -548,10 +517,6 @@ export function RecordScreen({ childId, onBack }: RecordScreenProps) {
                             {formatTime(r.recorded_time)}
                           </span>
                           <LegendBadge code={r.legend} size="sm" />
-                          <OriginIcon
-                            origin={r.recorded_by_role || origin}
-                            className="shrink-0"
-                          />
                           <span className="text-xs text-muted-foreground truncate">
                             • {r.location}
                           </span>
@@ -582,14 +547,6 @@ export function RecordScreen({ childId, onBack }: RecordScreenProps) {
               <LegendRow code="X" />
               <LegendRow code="F" />
               <LegendRow code="X+F" />
-            </div>
-            <div className="mt-3 pt-3 border-t border-[#DDE1E6] flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <OriginIcon origin="parent" /> Responsável
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <OriginIcon origin="therapist" /> Clínica
-              </span>
             </div>
           </div>
         </section>

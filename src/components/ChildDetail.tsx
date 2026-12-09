@@ -34,7 +34,7 @@ import {
 import { childrenApi, computeDayNumber, recordsApi } from "@/lib/db";
 import type { Child, DiaperRecord } from "@/lib/types";
 import { LEGEND_COLORS, LEGEND_LABELS } from "@/lib/config";
-import { LegendBadge, LegendSwatch, OriginIcon } from "@/components/LegendBadge";
+import { LegendBadge, LegendSwatch } from "@/components/LegendBadge";
 import { Plus } from "lucide-react";
 
 export interface ChildDetailProps {
@@ -139,13 +139,6 @@ export function ChildDetail({ childId, onBack, onRecord }: ChildDetailProps) {
     }
     return { rows, totals };
   }, [records, child, totalDays]);
-
-  // Per-origin breakdown (for the totals row in the resumo table)
-  const originTotals = useMemo(() => {
-    const parent = records.filter((r) => (r.recorded_by_role || "parent") === "parent").length;
-    const therapist = records.filter((r) => r.recorded_by_role === "therapist").length;
-    return { parent, therapist };
-  }, [records]);
 
   // ---------- Horários de Pico ----------
   const chartData = useMemo(() => {
@@ -255,7 +248,7 @@ export function ChildDetail({ childId, onBack, onRecord }: ChildDetailProps) {
             </TabsContent>
 
             <TabsContent value="resumo" className="mt-4">
-              <ResumoTable summary={summaryRows} originTotals={originTotals} />
+              <ResumoTable summary={summaryRows} />
             </TabsContent>
 
             <TabsContent value="pico" className="mt-4">
@@ -276,7 +269,7 @@ export function ChildDetail({ childId, onBack, onRecord }: ChildDetailProps) {
           {child.notes && <p>Observações: {child.notes}</p>}
           <FolhaRegistroTable rows={matrix} />
           <div className="mt-4">
-            <ResumoTable summary={summaryRows} originTotals={originTotals} />
+            <ResumoTable summary={summaryRows} />
           </div>
           <div className="mt-4 text-sm">
             <p>
@@ -328,12 +321,6 @@ function FolhaRegistroTable({ rows }: { rows: FolhaRow[] }) {
             <span className="inline-flex items-center gap-1">
               <span className="text-base leading-none">🏥</span> Clínica
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <OriginIcon origin="parent" /> Responsável
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <OriginIcon origin="therapist" /> Clínica
-            </span>
           </div>
         </div>
         <div className="max-h-[60vh] overflow-auto no-scrollbar">
@@ -366,11 +353,7 @@ function FolhaRegistroTable({ rows }: { rows: FolhaRow[] }) {
                               <div
                                 key={r.id}
                                 className="flex flex-col items-center gap-0.5"
-                                title={`${r.recorded_time} • ${LEGEND_LABELS[r.legend]} • ${r.location} • ${
-                                  (r.recorded_by_role || "parent") === "therapist"
-                                    ? "Clínica"
-                                    : "Responsável"
-                                }`}
+                                title={`${r.recorded_time} • ${LEGEND_LABELS[r.legend]} • ${r.location}`}
                               >
                                 <LegendBadge code={r.legend} size="sm" showLabel={false} />
                                 <span className="text-[10px] text-muted-foreground font-mono">
@@ -378,10 +361,6 @@ function FolhaRegistroTable({ rows }: { rows: FolhaRow[] }) {
                                 </span>
                                 <div className="flex items-center gap-0.5 text-[9px] text-muted-foreground">
                                   <span>{r.location === "Casa" ? "🏠" : "🏥"}</span>
-                                  <OriginIcon
-                                    origin={r.recorded_by_role || "parent"}
-                                    size="sm"
-                                  />
                                 </div>
                               </div>
                             ))}
@@ -409,13 +388,11 @@ function FolhaRegistroTable({ rows }: { rows: FolhaRow[] }) {
 
 function ResumoTable({
   summary,
-  originTotals,
 }: {
   summary: {
     rows: Array<{ day: number; S: number; X: number; F: number; XF: number; total: number }>;
     totals: { S: number; X: number; F: number; XF: number; total: number };
   };
-  originTotals?: { parent: number; therapist: number };
 }) {
   return (
     <Card className="rounded-2xl border-[#DDE1E6] shadow-sm overflow-hidden">
@@ -474,32 +451,6 @@ function ResumoTable({
                 <TableCell className="text-center">{summary.totals.XF}</TableCell>
                 <TableCell className="text-center">{summary.totals.total}</TableCell>
               </TableRow>
-              {originTotals ? (
-                <TableRow className="bg-white text-xs">
-                  <TableCell className="sticky left-0 bg-white text-muted-foreground">
-                    <span className="inline-flex items-center gap-2">
-                      <OriginIcon origin="parent" /> Responsável
-                    </span>
-                  </TableCell>
-                  <TableCell colSpan={4} className="text-muted-foreground">
-                    <span className="inline-flex items-center gap-2">
-                      <OriginIcon origin="therapist" /> Clínica
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <span className="inline-flex items-center gap-3">
-                      <span className="inline-flex items-center gap-1">
-                        <OriginIcon origin="parent" />
-                        {originTotals.parent}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <OriginIcon origin="therapist" />
-                        {originTotals.therapist}
-                      </span>
-                    </span>
-                  </TableCell>
-                </TableRow>
-              ) : null}
             </TableBody>
           </Table>
         </div>
