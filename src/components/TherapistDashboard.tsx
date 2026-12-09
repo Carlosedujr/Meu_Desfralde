@@ -168,7 +168,7 @@ export function TherapistDashboard({
   );
 
   const handleCopyInvite = useCallback(async (c: Child) => {
-    const message = `Olá! Seja bem-vindo(a) ao Meu Desfralde 🌿\nAcesse pelo link: ${MEU_DESFRALDE_URL}\nE-mail: ${c.parent_email}\nSenha: ${c.parent_password}\n— Salve o site na tela inicial do celular para usar todos os dias.`;
+    const message = `Olá! Seja bem-vindo(a) ao Meu Desfralde 🌿\nAcesse pelo link: ${MEU_DESFRALDE_URL}\nE-mail: ${c.parent_email}\nSenha: ${c.parent_password || "a que a clínica já informou"}\n— Salve o site na tela inicial do celular para usar todos os dias.`;
     try {
       await navigator.clipboard.writeText(message);
       toast.success("Convite copiado!", {
@@ -374,7 +374,7 @@ export function TherapistDashboard({
                 <p className="text-muted-foreground">
                   Senha:{" "}
                   <span className="font-mono text-foreground">
-                    {lastCreated.parent_password}
+                    {lastCreated.parent_password || "a que a clínica já informou"}
                   </span>
                 </p>
               </div>
@@ -382,7 +382,7 @@ export function TherapistDashboard({
 {`Olá! Seja bem-vindo(a) ao Meu Desfralde 🌿
 Acesse pelo link: ${MEU_DESFRALDE_URL}
 E-mail: ${lastCreated.parent_email}
-Senha: ${lastCreated.parent_password}
+Senha: ${lastCreated.parent_password || "a que a clínica já informou"}
 — Salve o site na tela inicial do celular para usar todos os dias.`}
               </pre>
               <div className="flex gap-2">

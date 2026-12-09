@@ -518,7 +518,15 @@ const supabaseChildren: ChildrenApi = {
       .eq("therapist_id", therapistId)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
-    return (data || []) as Child[];
+    const children = (data || []) as Child[];
+    const { data: parents } = await sb
+      .from("profiles")
+      .select("id, email")
+      .in("id", children.map((c) => c.parent_user_id).filter(Boolean) as string[]);
+    return children.map((c) => ({
+      ...c,
+      parent_email: parents?.find((p) => p.id === c.parent_user_id)?.email,
+    }));
   },
   async getChildForParent(parentUserId) {
     const sb = getSupabase();
@@ -564,7 +572,7 @@ const supabaseChildren: ChildrenApi = {
     const { data: existingParent } = await sb
       .from("profiles")
       .select("id")
-      .eq("email", input.parent_email)
+      .eq("email", input.parent_email.toLowerCase())
       .maybeSingle();
     if (existingParent) {
       insert.parent_user_id = (existingParent as { id: string }).id;
@@ -595,7 +603,12 @@ const supabaseChildren: ChildrenApi = {
 
     const { data, error } = await sb.from("children").insert(insert).select().single();
     if (error) throw new Error(error.message);
-    return data as Child;
+    // E-mail e senha vão só para a tela do convite; a senha não é salva.
+    return {
+      ...(data as Child),
+      parent_email: input.parent_email.toLowerCase(),
+      parent_password: existingParent ? null : input.parent_password,
+    };
   },
   async deleteChild(id) {
     const sb = getSupabase();
