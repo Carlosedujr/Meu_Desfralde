@@ -168,17 +168,26 @@ export function TherapistDashboard({
     [form, session, loadChildren]
   );
 
-  const handleResetPassword = async (c: Child) => {
-    if (!window.confirm(`Gerar nova senha para o responsável de ${c.name}? A senha atual deixará de funcionar.`)) return;
+  const [resetChild, setResetChild] = useState<Child | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+
+  const handleResetPassword = async () => {
+    const c = resetChild;
+    if (!c) return;
+    if (newPassword.length < 6) {
+      toast.error("A senha deve ter no mínimo 6 caracteres.");
+      return;
+    }
     try {
       const token = (await auth.getSession())?.access_token;
       const resp = await fetch("/api/admin/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ childId: c.id }),
+        body: JSON.stringify({ childId: c.id, password: newPassword }),
       });
       const j = await resp.json();
       if (!resp.ok) throw new Error(j.error);
+      setResetChild(null);
       setLastCreated({ ...c, parent_email: j.email, parent_password: j.password });
       setDialogOpen(true);
     } catch (err) {
@@ -326,13 +335,15 @@ export function TherapistDashboard({
                         tabIndex={0}
                         onClick={(e) => {
                           e.stopPropagation();
-                          void handleResetPassword(c);
+                          setNewPassword("");
+                          setResetChild(c);
                         }}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" || e.key === " ") {
                             e.preventDefault();
                             e.stopPropagation();
-                            void handleResetPassword(c);
+                            setNewPassword("");
+                          setResetChild(c);
                           }
                         }}
                         className="order-last w-full cursor-pointer rounded-lg border border-[#DDE1E6] px-3 py-2 text-center text-xs font-semibold text-muted-foreground hover:bg-[#F08916]/10"
@@ -375,6 +386,29 @@ export function TherapistDashboard({
           </div>
         )}
       </div>
+
+      <Dialog open={!!resetChild} onOpenChange={(o) => !o && setResetChild(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nova senha: {resetChild?.name}</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            Digite a nova senha do responsável (mínimo 6 caracteres). A senha atual deixará de funcionar.
+          </p>
+          <Input
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            autoComplete="off"
+            placeholder="Nova senha"
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setResetChild(null)}>Cancelar</Button>
+            <Button onClick={() => void handleResetPassword()} className="bg-[#F08916] text-white hover:bg-[#D2740C]">
+              Salvar senha
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* New child dialog */}
       <Dialog

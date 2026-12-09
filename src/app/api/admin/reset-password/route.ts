@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { randomInt } from "crypto";
 
 export const runtime = "nodejs";
 
@@ -22,7 +21,9 @@ export async function POST(req: NextRequest) {
   if (caller?.role !== "therapist" && caller?.role !== "super_admin")
     return bad("Sem permissão.", 403);
 
-  const { childId } = await req.json().catch(() => ({}));
+  const { childId, password } = await req.json().catch(() => ({}));
+  if (typeof password !== "string" || password.length < 6)
+    return bad("A senha deve ter no mínimo 6 caracteres.", 400);
   const { data: child } = await admin
     .from("children").select("parent_user_id").eq("id", childId).maybeSingle();
   if (!child?.parent_user_id) return bad("Criança sem responsável vinculado.", 404);
@@ -30,8 +31,6 @@ export async function POST(req: NextRequest) {
   const { data: parent } = await profile(child.parent_user_id);
   if (parent?.role !== "parent") return bad("Esta conta não é de um responsável.", 403);
 
-  const chars = "abcdefghjkmnpqrstuvwxyz23456789";
-  const password = Array.from({ length: 10 }, () => chars[randomInt(chars.length)]).join("");
   const { data, error } = await admin.auth.admin.updateUserById(child.parent_user_id, { password });
   if (error) return bad(error.message, 500);
   return NextResponse.json({ email: data.user.email, password });
