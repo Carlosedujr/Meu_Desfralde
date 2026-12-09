@@ -36,19 +36,6 @@ export function LoginScreen() {
     }
   }
 
-  function fillDemo(role: "therapist" | "parent" | "super_admin") {
-    if (role === "therapist") {
-      setEmail("to@demo.com");
-      setPassword("demo1234");
-    } else if (role === "super_admin") {
-      setEmail("admin@demo.com");
-      setPassword("demo1234");
-    } else {
-      setEmail("maria@demo.com");
-      setPassword("demo1234");
-    }
-  }
-
   return (
     <div className="min-h-screen w-full bg-gradient-to-b from-[#FBF3E9] to-[#F0F4F8] flex flex-col">
       <main className="flex-1 flex flex-col items-center justify-center px-5 py-10">
@@ -134,39 +121,11 @@ export function LoginScreen() {
                   )}
                 </Button>
               </form>
-
-              <div className="mt-4 rounded-xl border border-dashed border-[#F08916]/40 bg-[#F08916]/5 p-3 text-sm">
-                <p className="font-semibold text-[#D2740C]">Contas demo</p>
-                <div className="mt-1.5 space-y-1 text-muted-foreground">
-                  <button
-                    type="button"
-                    onClick={() => fillDemo("therapist")}
-                    className="block w-full text-left hover:text-[#D2740C] transition-colors"
-                  >
-                    Clínica: <span className="font-mono text-foreground">to@demo.com</span> / <span className="font-mono text-foreground">demo1234</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fillDemo("super_admin")}
-                    className="block w-full text-left hover:text-[#D2740C] transition-colors"
-                  >
-                    Administrador: <span className="font-mono text-foreground">admin@demo.com</span> / <span className="font-mono text-foreground">demo1234</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fillDemo("parent")}
-                    className="block w-full text-left hover:text-[#D2740C] transition-colors"
-                  >
-                    Responsável: <span className="font-mono text-foreground">maria@demo.com</span> / <span className="font-mono text-foreground">demo1234</span>
-                  </button>
-                </div>
-              </div>
             </CardContent>
           </Card>
 
           <p className="mt-6 text-center text-xs text-muted-foreground leading-relaxed">
             Salve o site na tela inicial do seu celular para usar todos os dias.
-            <br />Modo demonstração — seus dados ficam salvos apenas neste aparelho.
           </p>
         </motion.div>
       </main>

@@ -49,7 +49,8 @@ async function getUserRole(
     .select("role")
     .eq("id", userId)
     .maybeSingle();
-  if (error || !data) return null;
+  if (error) throw new Error(error.message);
+  if (!data) return null;
   return data.role as Role;
 }
 
@@ -113,7 +114,12 @@ export async function POST(req: NextRequest) {
   });
 
   // ---------- 4. Check caller's role + permission ----------
-  const callerRole = await getUserRole(admin, callerId);
+  let callerRole: Role | null;
+  try {
+    callerRole = await getUserRole(admin, callerId);
+  } catch (e) {
+    return bad(`Erro ao ler seu perfil: ${(e as Error).message}`, 500);
+  }
   if (!callerRole) {
     return bad("Não autorizado: perfil não encontrado.", 403);
   }
@@ -155,7 +161,7 @@ export async function POST(req: NextRequest) {
   const { error: upsertErr } = await admin
     .from("profiles")
     .upsert(
-      { id: newUserId, full_name, role },
+      { id: newUserId, full_name, email, role },
       { onConflict: "id" }
     );
   if (upsertErr) {

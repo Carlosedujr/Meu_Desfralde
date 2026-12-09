@@ -396,10 +396,6 @@ function StaffTab({
                 className="h-11 rounded-lg"
               />
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              No modo demonstração, a conta fica salva localmente neste aparelho. Em produção,
-              a criação exige um endpoint Next.js com a <code>service_role key</code> do Supabase.
-            </p>
           </div>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setDialogOpen(false)} className="rounded-xl">

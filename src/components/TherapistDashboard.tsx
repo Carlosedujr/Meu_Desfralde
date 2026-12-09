@@ -494,11 +494,6 @@ Senha: ${lastCreated.parent_password}
                     placeholder="Mínimo 6 caracteres"
                   />
                 </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  No modo demonstração (sem Supabase), a conta do responsável é salva
-                  localmente neste aparelho. Em produção, use a API admin do
-                  Supabase (chave de serviço) — ver README.
-                </p>
               </div>
               <DialogFooter>
                 <Button
