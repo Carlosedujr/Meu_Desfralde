@@ -398,12 +398,14 @@ const supabaseAuth: AuthApi = {
     if (sb) await sb.auth.signOut();
     emitAuth(null);
   },
-  onAuthChange(cb) {
+    onAuthChange(cb) {
     const sb = getSupabase();
     if (!sb) return () => {};
-    const { data } = sb.auth.onAuthStateChange(async () => {
-      const s = await supabaseAuth.getSession();
-      cb(s);
+    const { data } = sb.auth.onAuthStateChange(() => {
+      setTimeout(async () => {
+        const s = await supabaseAuth.getSession();
+        cb(s);
+      }, 0);
     });
     return () => data.subscription.unsubscribe();
   },
