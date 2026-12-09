@@ -47,6 +47,7 @@ import {
 import { useAuth } from "@/lib/auth-context";
 import {
   superAdminApi,
+  auth,
   type StaffWithStats,
   type ResponsavelWithStats,
   type ChildWithFullStats,
@@ -273,6 +274,30 @@ function StaffTab({
 }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [removeTarget, setRemoveTarget] = useState<StaffWithStats | null>(null);
+  const [removing, setRemoving] = useState(false);
+
+  async function removeStaff() {
+    if (!removeTarget) return;
+    setRemoving(true);
+    try {
+      const token = (await auth.getSession())?.access_token;
+      const resp = await fetch("/api/admin/delete-staff", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ staffId: removeTarget.id }),
+      });
+      const j = await resp.json();
+      if (!resp.ok) throw new Error(j.error);
+      toast.success("Funcionário excluído.");
+      setRemoveTarget(null);
+      await onCreated();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao excluir.");
+    } finally {
+      setRemoving(false);
+    }
+  }
   const [form, setForm] = useState({ full_name: "", email: "", password: "" });
 
   const submit = async () => {
@@ -326,6 +351,7 @@ function StaffTab({
                   <TableHead className="text-center">Crianças</TableHead>
                   <TableHead className="text-center">Registros</TableHead>
                   <TableHead>Último registro</TableHead>
+                  <TableHead className="w-24" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -344,6 +370,16 @@ function StaffTab({
                         ? formatDateTime(s.stats.lastRecordAt)
                         : "—"}
                     </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                        onClick={() => setRemoveTarget(s)}
+                      >
+                        Excluir
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -351,6 +387,23 @@ function StaffTab({
           </div>
         )}
       </CardContent>
+
+      <Dialog open={!!removeTarget} onOpenChange={(o) => !o && !removing && setRemoveTarget(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Excluir {removeTarget?.full_name}?</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            O acesso desta pessoa será removido. As crianças e os registros continuam na clínica, e as crianças dela passam para o administrador. Não dá para desfazer.
+          </p>
+          <DialogFooter>
+            <Button variant="outline" disabled={removing} onClick={() => setRemoveTarget(null)}>Cancelar</Button>
+            <Button variant="destructive" disabled={removing} onClick={() => void removeStaff()}>
+              {removing ? "Excluindo..." : "Excluir"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-md">
