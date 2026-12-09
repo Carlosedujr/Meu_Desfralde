@@ -46,6 +46,7 @@ import {
   formatMs,
   TIMER_KEYS,
 } from "@/hooks/use-persistent-countdown";
+import { ChangePasswordButton } from "@/components/ChangePasswordButton";
 import { useAuth } from "@/lib/auth-context";
 
 function vibrate(ms: number | number[] = 200) {
@@ -362,6 +363,7 @@ export function RecordScreen({ childId, onBack }: RecordScreenProps) {
                 </p>
               </div>
             </div>
+            {session?.user.role === "parent" && <ChangePasswordButton />}
             {!onBack ? (
               <Button
                 variant="ghost"
