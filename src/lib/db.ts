@@ -515,7 +515,6 @@ const supabaseChildren: ChildrenApi = {
     const { data, error } = await sb
       .from("children")
       .select("*")
-      .eq("therapist_id", therapistId)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     const children = (data || []) as Child[];

@@ -1,5 +1,6 @@
 "use client";
 
+import { auth } from "@/lib/db";
 import React, { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -167,6 +168,24 @@ export function TherapistDashboard({
     [form, session, loadChildren]
   );
 
+  const handleResetPassword = async (c: Child) => {
+    if (!window.confirm(`Gerar nova senha para o responsável de ${c.name}? A senha atual deixará de funcionar.`)) return;
+    try {
+      const token = (await auth.getSession())?.access_token;
+      const resp = await fetch("/api/admin/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ childId: c.id }),
+      });
+      const j = await resp.json();
+      if (!resp.ok) throw new Error(j.error);
+      setLastCreated({ ...c, parent_email: j.email, parent_password: j.password });
+      setDialogOpen(true);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao gerar senha.");
+    }
+  };
+
   const handleCopyInvite = useCallback(async (c: Child) => {
     const message = `Olá! Seja bem-vindo(a) ao Meu Desfralde 🌿\nAcesse pelo link: ${MEU_DESFRALDE_URL}\nE-mail: ${c.parent_email}\nSenha: ${c.parent_password || "a que a clínica já informou"}\n— Salve o site na tela inicial do celular para usar todos os dias.`;
     try {
@@ -301,7 +320,25 @@ export function TherapistDashboard({
                         {c.stats.lastTime ? formatTime(c.stats.lastTime) : "—"}
                       </span>
                     </div>
-                    <div className="pt-2 border-t border-[#DDE1E6] flex gap-2">
+                    <div className="pt-2 border-t border-[#DDE1E6] flex flex-wrap gap-2">
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void handleResetPassword(c);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            void handleResetPassword(c);
+                          }
+                        }}
+                        className="order-last w-full cursor-pointer rounded-lg border border-[#DDE1E6] px-3 py-2 text-center text-xs font-semibold text-muted-foreground hover:bg-[#F08916]/10"
+                      >
+                        Gerar nova senha
+                      </span>
                       <button
                         type="button"
                         onClick={(e) => {
@@ -350,7 +387,7 @@ export function TherapistDashboard({
         <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto no-scrollbar">
           <DialogHeader>
             <DialogTitle className="font-heading text-xl text-[#D2740C]">
-              {lastCreated ? "Criança cadastrada!" : "Cadastrar Nova Criança"}
+              {lastCreated ? "Convite pronto" : "Cadastrar Nova Criança"}
             </DialogTitle>
             <DialogDescription>
               {lastCreated

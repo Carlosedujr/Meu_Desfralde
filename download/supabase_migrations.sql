@@ -51,9 +51,8 @@ language sql stable security definer set search_path = '' as
 $$ select role from public.profiles where id = auth.uid() $$;
 create or replace function public.can_access_child(cid uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select public.current_user_role() = 'super_admin' or exists (
-    select 1 from public.children c where c.id = cid
-    and auth.uid() in (c.therapist_id, c.parent_user_id)) $$;
+  select public.current_user_role() in ('super_admin','therapist') or exists (
+    select 1 from public.children c where c.id = cid and c.parent_user_id = auth.uid()) $$;
 
 grant usage on schema public to authenticated, service_role;
 grant all on public.profiles, public.children, public.diaper_records to service_role;
@@ -75,12 +74,10 @@ create policy profiles_read on public.profiles for select to authenticated using
   id = auth.uid() or public.current_user_role() = 'super_admin'
   or (public.current_user_role() = 'therapist' and role = 'parent'));
 create policy children_read on public.children for select to authenticated using (
-  public.current_user_role() = 'super_admin' or auth.uid() in (therapist_id, parent_user_id));
+  public.current_user_role() in ('super_admin','therapist') or parent_user_id = auth.uid());
 create policy children_write on public.children for all to authenticated
-  using (public.current_user_role() = 'super_admin'
-    or (public.current_user_role() = 'therapist' and therapist_id = auth.uid()))
-  with check (public.current_user_role() = 'super_admin'
-    or (public.current_user_role() = 'therapist' and therapist_id = auth.uid()));
+  using (public.current_user_role() in ('super_admin','therapist'))
+  with check (public.current_user_role() in ('super_admin','therapist'));
 create policy records_read on public.diaper_records for select to authenticated
   using (public.can_access_child(child_id));
 create policy records_insert on public.diaper_records for insert to authenticated
