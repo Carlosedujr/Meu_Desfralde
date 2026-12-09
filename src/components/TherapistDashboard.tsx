@@ -171,6 +171,31 @@ export function TherapistDashboard({
   const [resetChild, setResetChild] = useState<Child | null>(null);
   const [newPassword, setNewPassword] = useState("");
 
+  const [deleteTarget, setDeleteTarget] = useState<Child | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const token = (await auth.getSession())?.access_token;
+      const resp = await fetch("/api/admin/delete-child", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ childId: deleteTarget.id }),
+      });
+      const j = await resp.json();
+      if (!resp.ok) throw new Error(j.error);
+      toast.success("Criança excluída.");
+      setDeleteTarget(null);
+      await loadChildren();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao excluir.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const handleResetPassword = async () => {
     const c = resetChild;
     if (!c) return;
@@ -350,6 +375,24 @@ export function TherapistDashboard({
                       >
                         Gerar nova senha
                       </span>
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDeleteTarget(c);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setDeleteTarget(c);
+                          }
+                        }}
+                        className="order-last w-full cursor-pointer rounded-lg border border-red-200 px-3 py-2 text-center text-xs font-semibold text-red-600 hover:bg-red-50"
+                      >
+                        Excluir criança
+                      </span>
                       <button
                         type="button"
                         onClick={(e) => {
@@ -405,6 +448,23 @@ export function TherapistDashboard({
             <Button variant="outline" onClick={() => setResetChild(null)}>Cancelar</Button>
             <Button onClick={() => void handleResetPassword()} className="bg-[#F08916] text-white hover:bg-[#D2740C]">
               Salvar senha
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!deleteTarget} onOpenChange={(o) => !o && !deleting && setDeleteTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Excluir {deleteTarget?.name}?</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            A criança, todos os registros e o acesso do responsável serão apagados. Não dá para desfazer.
+          </p>
+          <DialogFooter>
+            <Button variant="outline" disabled={deleting} onClick={() => setDeleteTarget(null)}>Cancelar</Button>
+            <Button variant="destructive" disabled={deleting} onClick={() => void handleDelete()}>
+              {deleting ? "Excluindo..." : "Excluir"}
             </Button>
           </DialogFooter>
         </DialogContent>
